@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Nóminas</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+.card-summary {
+    border-radius: 15px;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+}
+.card-summary h5 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.section-title {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+.table-responsive {
+    overflow-x: auto;
+}
+</style>
+</head>
+<body>
+<div class="container mt-4">
+
+    <!-- Título y botón Nueva Nómina -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📑 Lista de Nóminas</h2>
+        <a href="{% url 'nomina:crear_nomina' %}" class="btn btn-success">
+            ➕ Nueva Nómina
+        </a>
+    </div>
+
+    <!-- Estadísticas generales -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-2">
+            <div class="card-summary">
+                <h5>Empleados</h5>
+                <p class="fw-bold">{{ total_empleados }}</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-2">
+            <div class="card-summary">
+                <h5>Promedio Sueldos</h5>
+                <p class="fw-bold">{{ promedio_sueldos|floatformat:2 }}</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-2">
+            <div class="card-summary">
+                <h5>Total Neto Última Nómina</h5>
+                <p class="fw-bold">{{ total_neto_ultima|floatformat:2 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Última nómina generada -->
+    {% if ultima %}
+    <h4 class="section-title">Última Nómina: {{ ultima.aniomes }} (ID: {{ ultima.id }})</h4>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped table-hover text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Empleado</th>
+                    <th>Sueldo</th>
+                    <th>Bono</th>
+                    <th>IESS</th>
+                    <th>Descuentos</th>
+                    <th>Préstamos</th>
+                    <th>Neto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle in detalles_ultima %}
+                <tr>
+                    <td>{{ detalle.empleado.nombre }}</td>
+                    <td>{{ detalle.sueldo|floatformat:2 }}</td>
+                    <td>{{ detalle.bono|floatformat:2 }}</td>
+                    <td>{{ detalle.iess|floatformat:2 }}</td>
+                    <td>{{ detalle.descuentos|floatformat:2 }}</td>
+                    <td>{{ detalle.prestamo|floatformat:2 }}</td>
+                    <td class="fw-bold">{{ detalle.neto|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Lista de todas las nóminas -->
+    <h4 class="section-title">Todas las Nóminas</h4>
+    <div class="card shadow mb-4">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0 text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Año-Mes</th>
+                        <th>Fecha de Creación</th>
+                        <th>Total Ingresos</th>
+                        <th>Total Descuentos</th>
+                        <th>Neto</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for nomina in nominas %}
+                    <tr>
+                        <td>{{ nomina.id }}</td>
+                        <td>{{ nomina.aniomes }}</td>
+                        <td>{{ nomina.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                        <td class="text-success fw-bold">{{ nomina.tot_ing|floatformat:2 }}</td>
+                        <td class="text-danger fw-bold">{{ nomina.tot_des|floatformat:2 }}</td>
+                        <td class="fw-bold">{{ nomina.neto|floatformat:2 }}</td>
+                        <td>
+                            <a href="{% url 'nomina:detalle_nomina' nomina.id %}" class="btn btn-sm btn-info">🔍 Detalles</a>
+                            <a href="{% url 'nomina:editar_nomina' nomina.id %}" class="btn btn-sm btn-warning">✏️ Editar</a>
+                            <a href="{% url 'nomina:eliminar_nomina' nomina.id %}" class="btn btn-sm btn-danger">🗑 Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-3">No hay nóminas registradas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
